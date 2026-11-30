@@ -193,7 +193,16 @@ export interface CardAuthorization {
   /**
    * Card network of the authorization.
    */
-  network?: 'ALLPOINT' | 'AMEX' | 'INTERLINK' | 'MAESTRO' | 'MASTERCARD' | 'UNKNOWN' | 'VISA';
+  network?:
+    | 'ALLPOINT'
+    | 'AMEX'
+    | 'INTERLINK'
+    | 'MAESTRO'
+    | 'MASTERCARD'
+    | 'MONEYPASS'
+    | 'NYCE'
+    | 'UNKNOWN'
+    | 'VISA';
 
   /**
    * Network-provided score assessing risk level associated with a given
