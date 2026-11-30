@@ -64,7 +64,6 @@ import {
 } from './statements/statements';
 import { APIPromise } from '../../core/api-promise';
 import { CursorPage, PagePromise, SinglePage } from '../../core/pagination';
-import { buildHeaders } from '../../internal/headers';
 import { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
@@ -97,16 +96,8 @@ export class FinancialAccounts extends APIResource {
    *   });
    * ```
    */
-  create(params: FinancialAccountCreateParams, options?: RequestOptions): APIPromise<FinancialAccount> {
-    const { 'Idempotency-Key': idempotencyKey, ...body } = params;
-    return this._client.post('/v1/financial_accounts', {
-      body,
-      ...options,
-      headers: buildHeaders([
-        { ...(idempotencyKey != null ? { 'Idempotency-Key': idempotencyKey } : undefined) },
-        options?.headers,
-      ]),
-    });
+  create(body: FinancialAccountCreateParams, options?: RequestOptions): APIPromise<FinancialAccount> {
+    return this._client.post('/v1/financial_accounts', { body, ...options });
   }
 
   /**
@@ -520,30 +511,13 @@ export interface StatementTotals {
 }
 
 export interface FinancialAccountCreateParams {
-  /**
-   * Body param
-   */
   nickname: string;
 
-  /**
-   * Body param
-   */
   type: 'OPERATING';
 
-  /**
-   * Body param
-   */
   account_token?: string;
 
-  /**
-   * Body param
-   */
   is_for_benefit_of?: boolean;
-
-  /**
-   * Header param: Idempotency key for the request
-   */
-  'Idempotency-Key'?: string;
 }
 
 export interface FinancialAccountUpdateParams {

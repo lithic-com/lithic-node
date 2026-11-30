@@ -477,6 +477,59 @@ describe('instantiate client', () => {
   });
 });
 
+describe('idempotency', () => {
+  test('key can be set per-request', async () => {
+    const client = new Lithic({
+      baseURL: process.env['TEST_API_BASE_URL'] ?? 'http://127.0.0.1:4010',
+      apiKey: 'My Lithic API Key',
+    });
+    await client.accountHolders.create(
+      {
+        beneficial_owner_individuals: [
+          {
+            address: {
+              address1: '123 Old Forest Way',
+              city: 'Omaha',
+              country: 'USA',
+            },
+            dob: '1991-03-08 08:00:00',
+            email: 'tom@middle-earth.com',
+            first_name: 'Tom',
+            government_id: '111-23-1412',
+            last_name: 'Bombadil',
+          },
+        ],
+        business_entity: {
+          address: {
+            address1: '123 Old Forest Way',
+            city: 'Omaha',
+            country: 'USA',
+          },
+          government_id: '114-123-1513',
+          legal_business_name: 'Acme, Inc.',
+          phone_numbers: ['+15555555555'],
+        },
+        control_person: {
+          address: {
+            address1: '123 Old Forest Way',
+            city: 'Omaha',
+            country: 'USA',
+          },
+          dob: '1991-03-08 08:00:00',
+          email: 'tom@middle-earth.com',
+          first_name: 'Tom',
+          government_id: '111-23-1412',
+          last_name: 'Bombadil',
+        },
+        nature_of_business: 'Software company selling solutions to the restaurant industry',
+        tos_timestamp: '2018-05-29T21:16:05Z',
+        workflow: 'KYB_BASIC',
+      },
+      { idempotencyKey: 'my-idempotency-key' },
+    );
+  });
+});
+
 describe('request building', () => {
   const client = new Lithic({ apiKey: 'My Lithic API Key' });
 

@@ -54,7 +54,6 @@ describe('resource cards', () => {
       spend_limit_duration: 'TRANSACTION',
       state: 'OPEN',
       tags: { 'risk-level': 'high' },
-      'Idempotency-Key': '65a9dad4-1b60-4686-83fd-65b25078a4b4',
     });
   });
 

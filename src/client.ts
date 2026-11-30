@@ -588,6 +588,7 @@ export class Lithic {
     }
 
     this._options = options;
+    this.idempotencyHeader = 'Idempotency-Key';
 
     this.apiKey = apiKey;
     this.webhookSecret = webhookSecret;
