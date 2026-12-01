@@ -88,7 +88,7 @@ export interface DisputeV2 {
   /**
    * Card network handling the dispute.
    */
-  network: 'VISA' | 'MASTERCARD';
+  network: 'VISA' | 'MASTERCARD' | 'AMEX';
 
   /**
    * Current status of the dispute.
