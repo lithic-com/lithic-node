@@ -195,9 +195,9 @@ export interface SettlementDetail {
    * Globally unique identifier denoting the associated transaction. For settlement
    * records with type `CLEARING`, `FINANCIAL`, or `NON_FINANCIAL`, this references a
    * card transaction token. For settlement records with type `CHARGEBACK`,
-   * `REPRESENTMENT`, `PREARBITRATION`, `ARBITRATION`, or `COLLABORATION`, this
-   * references the dispute transaction token. May be null for certain settlement
-   * types.
+   * `REPRESENTMENT`, `FINAL_CHARGEBACK`, `PREARBITRATION`, `ARBITRATION`, or
+   * `COLLABORATION`, this references the dispute transaction token. May be null for
+   * certain settlement types.
    */
   transaction_token: string | null;
 
@@ -208,7 +208,9 @@ export interface SettlementDetail {
   transactions_gross_amount: number;
 
   /**
-   * The type of settlement record.
+   * The type of settlement record. `FINAL_CHARGEBACK` applies to American Express
+   * only, where the issuer disputes the second presentment and liability moves back
+   * to the acquirer.
    */
   type:
     | 'ADJUSTMENT'
@@ -217,6 +219,7 @@ export interface SettlementDetail {
     | 'CLEARING'
     | 'COLLABORATION'
     | 'FEE'
+    | 'FINAL_CHARGEBACK'
     | 'FINANCIAL'
     | 'NON_FINANCIAL'
     | 'PREARBITRATION'
