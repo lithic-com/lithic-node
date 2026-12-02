@@ -1099,8 +1099,7 @@ export interface ClaimCreatedWebhookEvent {
     | 'DECLINED'
     | 'INCORRECT_AMOUNT'
     | 'ATM_CASH_NOT_DISPENSED'
-    | 'ATM_DEPOSIT_WRONG_AMOUNT'
-    | 'ATM_DEPOSIT_MISSING';
+    | 'ATM_DEPOSIT_WRONG_AMOUNT';
 
   /**
    * Identifier for the claim as displayed in the Lithic dashboard. Populated
@@ -1210,8 +1209,7 @@ export interface ClaimUpdatedWebhookEvent {
     | 'DECLINED'
     | 'INCORRECT_AMOUNT'
     | 'ATM_CASH_NOT_DISPENSED'
-    | 'ATM_DEPOSIT_WRONG_AMOUNT'
-    | 'ATM_DEPOSIT_MISSING';
+    | 'ATM_DEPOSIT_WRONG_AMOUNT';
 
   /**
    * Identifier for the claim as displayed in the Lithic dashboard. Populated
