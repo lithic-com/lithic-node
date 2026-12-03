@@ -280,14 +280,14 @@ export interface AuthRule {
    * several event streams, the effective one is defined by the separate
    * `event_stream` field.
    *
-   * - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+   * - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
    * - `MERCHANT_LOCK`: AUTHORIZATION event stream.
    * - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-   *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-   *   ACH_PAYMENT_UPDATE event stream.
+   *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+   *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
    * - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-   *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-   *   ACH_PAYMENT_UPDATE event stream.
+   *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+   *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
    * - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
    *   are read-only; `OTHER` cannot be used when creating a rule.
    */
@@ -626,9 +626,9 @@ export interface AuthRuleEntitiesResponse {
  * - `CARD_TAG`: every card that carries the given tag (`key` and `value`).
  *
  * `CARD` and `CARD_TAG` entities can only be used with rules on the
- * `AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and
- * `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept
- * `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
+ * `AUTHORIZATION`, `ASA_FALLBACK_AUTHORIZATION`, `THREE_DS_AUTHENTICATION`,
+ * `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other
+ * event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
  */
 export type AuthRuleEntity =
   | AuthRuleEntity.AuthRuleProgramEntity
@@ -1709,7 +1709,8 @@ export type EventStream =
   | 'ACH_CREDIT_RECEIPT'
   | 'ACH_DEBIT_RECEIPT'
   | 'CARD_TRANSACTION_UPDATE'
-  | 'ACH_PAYMENT_UPDATE';
+  | 'ACH_PAYMENT_UPDATE'
+  | 'ASA_FALLBACK_AUTHORIZATION';
 
 export interface MerchantLockParameters {
   /**
@@ -2036,7 +2037,7 @@ export namespace ReportStats {
  * feature provides to the rule at evaluation time.
  *
  * - `AUTHORIZATION`: The authorization request being evaluated. Only available for
- *   AUTHORIZATION event stream rules.
+ *   AUTHORIZATION and ASA_FALLBACK_AUTHORIZATION event stream rules.
  * - `AUTHENTICATION`: The 3DS authentication request being evaluated. Only
  *   available for THREE_DS_AUTHENTICATION event stream rules.
  * - `TOKENIZATION`: The tokenization request being evaluated. Only available for
@@ -2050,29 +2051,32 @@ export namespace ReportStats {
  * - `EXTERNAL_BANK_ACCOUNT`: The external bank account tied to the ACH payment
  *   being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
  * - `CARD`: The card associated with the event. Available for AUTHORIZATION,
- *   THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
+ *   ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, and
+ *   CARD_TRANSACTION_UPDATE event stream rules.
  * - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for
- *   AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and
- *   ACH_PAYMENT_UPDATE event stream rules.
+ *   AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION,
+ *   CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
  * - `IP_METADATA`: IP address metadata for the request. Available for
  *   THREE_DS_AUTHENTICATION event stream rules.
- * - `SPEND_VELOCITY`: Spend velocity data for the card or account. Requires
- *   `scope`, `period`, and optionally `filters` to configure the velocity
- *   calculation. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event
- *   stream rules.
+ * - `SPEND_VELOCITY`: Spend velocity data for the card, account, or program.
+ *   `PROGRAM` is supported on ASA_FALLBACK_AUTHORIZATION rules, where its period
+ *   is limited to one day. Requires `scope`, `period`, and optionally `filters` to
+ *   configure the velocity calculation. Available for AUTHORIZATION,
+ *   ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
  * - `PAYMENT_VELOCITY`: ACH payment velocity data, aggregated over the given
  *   scope. Requires `scope`, `period`, and optionally `filters` to configure the
  *   velocity calculation. Available for ACH_PAYMENT_UPDATE event stream rules.
  * - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since
  *   the last approval for the card or account. Requires `scope`. Available for
- *   AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+ *   AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event
+ *   stream rules.
  * - `ACH_PAYMENT_HISTORY`: Windowed settled-amount statistics derived from the
  *   financial account's ACH payment history. Requires `scope`. Available for
  *   ACH_PAYMENT_UPDATE event stream rules.
  * - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the
  *   entity's transaction history. Requires `scope` to specify whether to load
- *   card, account, or business account history. Available for AUTHORIZATION and
- *   CARD_TRANSACTION_UPDATE event stream rules.
+ *   card, account, or business account history. Available for AUTHORIZATION,
+ *   ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
  */
 export type RuleFeature =
   | RuleFeature.AuthorizationFeature
@@ -2190,8 +2194,12 @@ export namespace RuleFeature {
 
     /**
      * The scope the velocity is calculated for
+     *
+     * `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+     * it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+     * one day.
      */
-    scope: 'CARD' | 'ACCOUNT';
+    scope: 'CARD' | 'ACCOUNT' | 'PROGRAM';
 
     type: 'SPEND_VELOCITY';
 
@@ -2311,13 +2319,61 @@ export namespace RuleFeature {
   }
 }
 
-export interface SpendVelocityFilters extends VelocityLimitFilters {
+export interface SpendVelocityFilters {
+  /**
+   * ISO-3166-1 alpha-3 Country Codes to exclude from the velocity calculation.
+   * Transactions matching any of the provided will be excluded from the calculated
+   * velocity.
+   */
+  exclude_countries?: Array<string> | null;
+
+  /**
+   * Merchant Category Codes to exclude from the velocity calculation. Transactions
+   * matching this MCC will be excluded from the calculated velocity.
+   */
+  exclude_mccs?: Array<string> | null;
+
   /**
    * Tag key-value pairs to exclude from the velocity calculation. Transactions
    * matching all specified tag key-value pairs will be excluded from the calculated
    * velocity.
    */
   exclude_tags?: { [key: string]: string } | null;
+
+  /**
+   * ISO-3166-1 alpha-3 Country Codes to include in the velocity calculation.
+   * Transactions not matching any of the provided will not be included in the
+   * calculated velocity.
+   */
+  include_countries?: Array<string> | null;
+
+  /**
+   * Merchant Category Codes to include in the velocity calculation. Transactions not
+   * matching this MCC will not be included in the calculated velocity.
+   */
+  include_mccs?: Array<string> | null;
+
+  /**
+   * PAN entry modes to include in the velocity calculation. Transactions not
+   * matching any of the provided will not be included in the calculated velocity.
+   */
+  include_pan_entry_modes?: Array<
+    | 'AUTO_ENTRY'
+    | 'BAR_CODE'
+    | 'CONTACTLESS'
+    | 'CREDENTIAL_ON_FILE'
+    | 'ECOMMERCE'
+    | 'ERROR_KEYED'
+    | 'ERROR_MAGNETIC_STRIPE'
+    | 'ICC'
+    | 'KEY_ENTERED'
+    | 'MAGNETIC_STRIPE'
+    | 'MANUAL'
+    | 'OCR'
+    | 'SECURE_CARDLESS'
+    | 'UNSPECIFIED'
+    | 'UNKNOWN'
+  > | null;
 
   /**
    * Tag key-value pairs to include in the velocity calculation. Only transactions
@@ -2359,6 +2415,13 @@ export interface VelocityLimitFilters {
   exclude_mccs?: Array<string> | null;
 
   /**
+   * Tag key-value pairs to exclude from the velocity calculation. Transactions
+   * matching all specified tag key-value pairs will be excluded from the calculated
+   * velocity.
+   */
+  exclude_tags?: { [key: string]: string } | null;
+
+  /**
    * ISO-3166-1 alpha-3 Country Codes to include in the velocity calculation.
    * Transactions not matching any of the provided will not be included in the
    * calculated velocity.
@@ -2392,6 +2455,13 @@ export interface VelocityLimitFilters {
     | 'UNSPECIFIED'
     | 'UNKNOWN'
   > | null;
+
+  /**
+   * Tag key-value pairs to include in the velocity calculation. Only transactions
+   * matching all specified tag key-value pairs will be included in the calculated
+   * velocity.
+   */
+  include_tags?: { [key: string]: string } | null;
 }
 
 export interface VelocityLimitParams {
@@ -2402,9 +2472,17 @@ export interface VelocityLimitParams {
 
   /**
    * The scope the velocity is calculated for
+   *
+   * `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+   * it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+   * one day.
    */
-  scope: 'CARD' | 'ACCOUNT';
+  scope: 'CARD' | 'ACCOUNT' | 'PROGRAM';
 
+  /**
+   * Tags are set after a transaction is decided, so `include_tags` and
+   * `exclude_tags` don't filter the transaction being evaluated.
+   */
   filters?: VelocityLimitFilters;
 
   /**
@@ -2526,6 +2604,7 @@ export namespace VelocityLimitPeriod {
  */
 export type V2ListResultsResponse =
   | V2ListResultsResponse.AuthorizationResult
+  | V2ListResultsResponse.AsaFallbackAuthorizationResult
   | V2ListResultsResponse.Authentication3DSResult
   | V2ListResultsResponse.TokenizationResult
   | V2ListResultsResponse.ACHResult
@@ -2657,6 +2736,159 @@ export namespace V2ListResultsResponse {
 
     export interface ChallengeActionAuthorization {
       type: 'CHALLENGE';
+
+      /**
+       * Optional explanation for why this action was taken
+       */
+      explanation?: string;
+    }
+  }
+
+  export interface AsaFallbackAuthorizationResult {
+    /**
+     * Globally unique identifier for the evaluation
+     */
+    token: string;
+
+    /**
+     * Actions returned by the rule evaluation
+     */
+    actions: Array<
+      | AsaFallbackAuthorizationResult.DeclineActionAuthorization
+      | AsaFallbackAuthorizationResult.ChallengeActionAuthorization
+      | AsaFallbackAuthorizationResult.ApproveActionAsaFallbackAuthorization
+      | AsaFallbackAuthorizationResult.PartialApproveActionAsaFallbackAuthorization
+    >;
+
+    /**
+     * The Auth Rule token
+     */
+    auth_rule_token: string;
+
+    /**
+     * Timestamp of the rule evaluation
+     */
+    evaluation_time: string;
+
+    /**
+     * The event stream during which the rule was evaluated
+     */
+    event_stream: 'ASA_FALLBACK_AUTHORIZATION';
+
+    /**
+     * Token of the event that triggered the evaluation
+     */
+    event_token: string;
+
+    /**
+     * The state of the Auth Rule
+     */
+    mode: 'ACTIVE' | 'INACTIVE';
+
+    /**
+     * Version of the rule that was evaluated
+     */
+    rule_version: number;
+
+    /**
+     * The token of the transaction that triggered the rule evaluation
+     */
+    transaction_token: string | null;
+  }
+
+  export namespace AsaFallbackAuthorizationResult {
+    export interface DeclineActionAuthorization {
+      /**
+       * The detailed result code explaining the specific reason for the decline
+       */
+      code:
+        | 'ACCOUNT_DAILY_SPEND_LIMIT_EXCEEDED'
+        | 'ACCOUNT_DELINQUENT'
+        | 'ACCOUNT_INACTIVE'
+        | 'ACCOUNT_LIFETIME_SPEND_LIMIT_EXCEEDED'
+        | 'ACCOUNT_MONTHLY_SPEND_LIMIT_EXCEEDED'
+        | 'ACCOUNT_PAUSED'
+        | 'ACCOUNT_UNDER_REVIEW'
+        | 'ADDRESS_INCORRECT'
+        | 'APPROVED'
+        | 'AUTH_RULE_ALLOWED_COUNTRY'
+        | 'AUTH_RULE_ALLOWED_MCC'
+        | 'AUTH_RULE_BLOCKED_COUNTRY'
+        | 'AUTH_RULE_BLOCKED_MCC'
+        | 'AUTH_RULE'
+        | 'CARD_CLOSED'
+        | 'CARD_CRYPTOGRAM_VALIDATION_FAILURE'
+        | 'CARD_EXPIRED'
+        | 'CARD_EXPIRY_DATE_INCORRECT'
+        | 'CARD_INVALID'
+        | 'CARD_NOT_ACTIVATED'
+        | 'CARD_PAUSED'
+        | 'CARD_PIN_INCORRECT'
+        | 'CARD_RESTRICTED'
+        | 'CARD_SECURITY_CODE_INCORRECT'
+        | 'CARD_SPEND_LIMIT_EXCEEDED'
+        | 'CONTACT_CARD_ISSUER'
+        | 'CUSTOMER_ASA_TIMEOUT'
+        | 'CUSTOM_ASA_RESULT'
+        | 'DECLINED'
+        | 'DO_NOT_HONOR'
+        | 'DRIVER_NUMBER_INVALID'
+        | 'FORMAT_ERROR'
+        | 'INSUFFICIENT_FUNDING_SOURCE_BALANCE'
+        | 'INSUFFICIENT_FUNDS'
+        | 'LITHIC_SYSTEM_ERROR'
+        | 'LITHIC_SYSTEM_RATE_LIMIT'
+        | 'MALFORMED_ASA_RESPONSE'
+        | 'MERCHANT_INVALID'
+        | 'MERCHANT_LOCKED_CARD_ATTEMPTED_ELSEWHERE'
+        | 'MERCHANT_NOT_PERMITTED'
+        | 'OVER_REVERSAL_ATTEMPTED'
+        | 'PIN_BLOCKED'
+        | 'PROGRAM_CARD_SPEND_LIMIT_EXCEEDED'
+        | 'PROGRAM_SUSPENDED'
+        | 'PROGRAM_USAGE_RESTRICTION'
+        | 'REVERSAL_UNMATCHED'
+        | 'SCA_REQUIRED'
+        | 'SECURITY_VIOLATION'
+        | 'SINGLE_USE_CARD_REATTEMPTED'
+        | 'SUSPECTED_FRAUD'
+        | 'TRANSACTION_INVALID'
+        | 'TRANSACTION_NOT_PERMITTED_TO_ACQUIRER_OR_TERMINAL'
+        | 'TRANSACTION_NOT_PERMITTED_TO_ISSUER_OR_CARDHOLDER'
+        | 'TRANSACTION_PREVIOUSLY_COMPLETED'
+        | 'UNAUTHORIZED_MERCHANT'
+        | 'VEHICLE_NUMBER_INVALID'
+        | 'CARDHOLDER_CHALLENGED'
+        | 'CARDHOLDER_CHALLENGE_FAILED';
+
+      type: 'DECLINE';
+    }
+
+    export interface ChallengeActionAuthorization {
+      type: 'CHALLENGE';
+    }
+
+    /**
+     * An applicable fallback rule approves the authorization unless it declines,
+     * challenges, or partially approves it, so this action does not change the
+     * outcome. It records the rule's explanation in the rule results.
+     */
+    export interface ApproveActionAsaFallbackAuthorization {
+      type: 'APPROVE';
+
+      /**
+       * Optional explanation for why this action was taken
+       */
+      explanation?: string;
+    }
+
+    export interface PartialApproveActionAsaFallbackAuthorization {
+      /**
+       * The amount approved, in the smallest unit of the cardholder billing currency
+       */
+      approved_amount: number;
+
+      type: 'PARTIAL_APPROVE';
 
       /**
        * Optional explanation for why this action was taken
@@ -3198,8 +3430,12 @@ export namespace V2RetrieveFeaturesResponse {
 
     /**
      * The scope the velocity is calculated for
+     *
+     * `PROGRAM` counts every transaction in the program. Velocity limit rules accept
+     * it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most
+     * one day.
      */
-    scope: 'CARD' | 'ACCOUNT';
+    scope: 'CARD' | 'ACCOUNT' | 'PROGRAM';
 
     value: Feature.Value;
   }
@@ -3306,14 +3542,14 @@ export declare namespace V2CreateParams {
      * several event streams, the effective one is defined by the separate
      * `event_stream` field.
      *
-     * - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+     * - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `MERCHANT_LOCK`: AUTHORIZATION event stream.
      * - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
      *   are read-only; `OTHER` cannot be used when creating a rule.
      */
@@ -3351,14 +3587,14 @@ export declare namespace V2CreateParams {
      * several event streams, the effective one is defined by the separate
      * `event_stream` field.
      *
-     * - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+     * - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `MERCHANT_LOCK`: AUTHORIZATION event stream.
      * - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
      *   are read-only; `OTHER` cannot be used when creating a rule.
      */
@@ -3419,14 +3655,14 @@ export declare namespace V2CreateParams {
      * several event streams, the effective one is defined by the separate
      * `event_stream` field.
      *
-     * - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+     * - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `MERCHANT_LOCK`: AUTHORIZATION event stream.
      * - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
      *   are read-only; `OTHER` cannot be used when creating a rule.
      */
@@ -3471,14 +3707,14 @@ export declare namespace V2CreateParams {
      * several event streams, the effective one is defined by the separate
      * `event_stream` field.
      *
-     * - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+     * - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `MERCHANT_LOCK`: AUTHORIZATION event stream.
      * - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION,
-     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or
-     *   ACH_PAYMENT_UPDATE event stream.
+     *   ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE,
+     *   ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
      * - `OTHER`: A rule whose type is not exposed through this API. Rules of this type
      *   are read-only; `OTHER` cannot be used when creating a rule.
      */

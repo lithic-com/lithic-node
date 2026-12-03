@@ -35,9 +35,11 @@ describe('resource v2', () => {
         filters: {
           exclude_countries: ['USD'],
           exclude_mccs: ['5542'],
+          exclude_tags: { foo: 'string' },
           include_countries: ['USD'],
           include_mccs: ['5542'],
           include_pan_entry_modes: ['AUTO_ENTRY'],
+          include_tags: { foo: 'string' },
         },
         limit_amount: 10000,
         limit_cash_amount: 5000,
