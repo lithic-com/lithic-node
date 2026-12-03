@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.151.0](https://github.com/lithic-com/lithic-node/compare/v0.150.0...v0.151.0) (2026-12-03)
+
+
+### Features
+
+* **api:** add ALLPOINT to network enums on settlement report and detail endpoints ([e08fdbe](https://github.com/lithic-com/lithic-node/commit/e08fdbec562a9791c29be08b61947c934ee2e9bc))
+* **api:** add decision_made_by and new rule result values to card transaction events ([3f328bb](https://github.com/lithic-com/lithic-node/commit/3f328bbccc411072d774f0074d393a1d360ea4b6))
+* **api:** add FINAL_CHARGEBACK type to settlement detail records for American Express ([f1a05f7](https://github.com/lithic-com/lithic-node/commit/f1a05f7c0117b82b01cc69eb31f5574e4ac3545c))
+* **api:** add MONEYPASS and NYCE values to transaction and authorization network enums ([3c3d031](https://github.com/lithic-com/lithic-node/commit/3c3d031d5adf44432eac7d525ceb20b3dd1d46c1))
+* **api:** Document UTC end-of-month card expiry cutoff ([6c158a6](https://github.com/lithic-com/lithic-node/commit/6c158a6680392e13566d794d1f94844e91142f95))
+* **api:** Drop the Fraud Command requirement from IS_DOMESTIC in the hold adjustment guide ([#1543](https://github.com/lithic-com/lithic-node/issues/1543)) ([d9f8229](https://github.com/lithic-com/lithic-node/commit/d9f8229f4cc7c09a50398f4cb1b5639f9f48b7ff))
+* **api:** Fix statement amount_due.amount description ([f2762ac](https://github.com/lithic-com/lithic-node/commit/f2762ac9ae872b55bb6be91ded7f610e8c5496fb))
+* **api:** support Idempotency-Key header on requests and accept non-UUID keys up to 255 chars ([482001e](https://github.com/lithic-com/lithic-node/commit/482001eae9c3a5c625c8f65ccd81ce7086647691))
+
+
+### Bug Fixes
+
+* **api:** limit memo to 512 characters on hold and external payment requests ([5f5901b](https://github.com/lithic-com/lithic-node/commit/5f5901bee48fac5e2fb7da5df1a65bf7c0c26b5e))
+* **api:** limit memo to 512 characters when creating or reversing management operations ([efaa8b0](https://github.com/lithic-com/lithic-node/commit/efaa8b00d072776ac0bbf8b88ef293003432dadc))
+* **api:** remove ATM_DEPOSIT_MISSING from claim reason enum in claim webhook events ([445b003](https://github.com/lithic-com/lithic-node/commit/445b003ae86a405fabe463eb944525a27bbcd1fd))
+
+
+### Documentation
+
+* **api:** clarify auth rule draft version state and error cover dry run of typescript rules ([6cfa55a](https://github.com/lithic-com/lithic-node/commit/6cfa55a24ab23cd335c45eaa1734a63f42acb6f8))
+* **api:** clarify when dispute claims can be submitted in outstanding_requirements description ([8f7bcdf](https://github.com/lithic-com/lithic-node/commit/8f7bcdfa2285354bdd7f1680f3800c0e30ccb04c))
+
 ## [0.150.0](https://github.com/lithic-com/lithic-node/compare/v0.149.0...v0.150.0) (2026-11-09)
 
 
