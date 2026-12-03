@@ -776,6 +776,23 @@ export namespace Transaction {
      */
     created: string;
 
+    /**
+     * Who decided this authorization. Null when the event carries no authorization
+     * decision.
+     *
+     * - `CUSTOMER_ENDPOINT`: your ASA endpoint. This includes a decline because your
+     *   endpoint did not return a decision and ASA fallback rules did not decide.
+     * - `CUSTOMER_RULES`: one of your Auth Rules.
+     * - `LITHIC_RULES`: Lithic, for example an account or card state check, a
+     *   Lithic-managed rule, or an approval with no ASA endpoint and no rule that
+     *   declined or challenged.
+     * - `ASA_FALLBACK_RULES`: ASA fallback rules, because a decision could not be
+     *   obtained from your ASA endpoint. On approved events, `detailed_results` also
+     *   includes the ASA failure that triggered fallback, for example
+     *   `["APPROVED", "CUSTOMER_ASA_TIMEOUT"]`.
+     */
+    decision_made_by: 'CUSTOMER_ENDPOINT' | 'CUSTOMER_RULES' | 'LITHIC_RULES' | 'ASA_FALLBACK_RULES' | null;
+
     detailed_results: Array<
       | 'ACCOUNT_DAILY_SPEND_LIMIT_EXCEEDED'
       | 'ACCOUNT_DELINQUENT'
@@ -1078,15 +1095,15 @@ export namespace Transaction {
 
     export interface RuleResult {
       /**
-       * The Auth Rule Token associated with the rule from which the decline originated.
-       * If this is set to null, then the decline was not associated with a
-       * customer-configured Auth Rule. This may happen in cases where a transaction is
-       * declined due to a Lithic-configured security or compliance rule, for example.
+       * The Auth Rule Token associated with the rule. If this is set to null, then the
+       * result was not associated with a customer-configured Auth Rule. This may happen
+       * in cases where a transaction is declined due to a Lithic-configured security or
+       * compliance rule, for example.
        */
       auth_rule_token: string | null;
 
       /**
-       * A human-readable explanation outlining the motivation for the rule's decline.
+       * A human-readable explanation of the rule's result, if the rule provided one.
        */
       explanation: string | null;
 
@@ -1096,7 +1113,10 @@ export namespace Transaction {
       name: string | null;
 
       /**
-       * The detailed_result associated with this rule's decline.
+       * The rule's outcome. `APPROVED` when the rule approved, `PARTIALLY_APPROVED` when
+       * it approved part of the amount, `HOLD_ADJUSTED` when it adjusted the hold, and
+       * otherwise the detailed_result of its challenge or decline. `PARTIALLY_APPROVED`
+       * and `HOLD_ADJUSTED` only appear here; the event itself reports `APPROVED`.
        */
       result:
         | 'ACCOUNT_DAILY_SPEND_LIMIT_EXCEEDED'
@@ -1156,7 +1176,9 @@ export namespace Transaction {
         | 'UNAUTHORIZED_MERCHANT'
         | 'VEHICLE_NUMBER_INVALID'
         | 'CARDHOLDER_CHALLENGED'
-        | 'CARDHOLDER_CHALLENGE_FAILED';
+        | 'CARDHOLDER_CHALLENGE_FAILED'
+        | 'PARTIALLY_APPROVED'
+        | 'HOLD_ADJUSTED';
     }
 
     export interface NetworkSpecificData {
