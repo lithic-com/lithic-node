@@ -3911,6 +3911,15 @@ export interface V2ListParams extends CursorPageParams {
   business_account_token?: string;
 
   /**
+   * Only return Auth Rules that would apply to a card carrying all of these tags,
+   * e.g. `card_tags[segment]=gold&card_tags[region]=eu`. Returns rules bound to any
+   * of the tags and leaves out rules that exclude one of them. Each key may be given
+   * once, with up to 10 keys. Cannot be combined with `card_token`, `account_token`
+   * or `business_account_token`.
+   */
+  card_tags?: { [key: string]: string };
+
+  /**
    * Only return Auth Rules that are bound to the provided card token.
    */
   card_token?: string;
