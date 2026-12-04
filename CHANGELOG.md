@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.152.0](https://github.com/lithic-com/lithic-node/compare/v0.151.0...v0.152.0) (2026-12-04)
+
+
+### Features
+
+* **api:** add card_tags filter to list auth rules endpoint ([14ea2b5](https://github.com/lithic-com/lithic-node/commit/14ea2b5864f477006e9604304b498f9354989486))
+* **api:** add FINAL_CHARGEBACK stage to dispute financial events for American Express disputes ([be2e927](https://github.com/lithic-com/lithic-node/commit/be2e927d3f89bdafb0c027d02714fee16e62cbe1))
+
+
+### Bug Fixes
+
+* **api:** remove AVG and STDEV transaction amount attributes from auth rule conditions ([4f6dc1e](https://github.com/lithic-com/lithic-node/commit/4f6dc1e0fcdcc0fdab79f401a990787908cc6222))
+
 ## [0.151.0](https://github.com/lithic-com/lithic-node/compare/v0.150.0...v0.151.0) (2026-12-03)
 
 
