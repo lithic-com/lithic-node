@@ -410,7 +410,7 @@ export interface AuthRuleCondition {
    *   (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`,
    *   `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`,
    *   `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`,
-   *   `UNKNOWN`, `CREDENTIAL_ON_FILE`, or `ECOMMERCE`.
+   *   `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
    * - `TRANSACTION_AMOUNT`: The base transaction amount (in cents) plus the acquirer
    *   fee field in the settlement/cardholder billing currency. This is the amount
    *   the issuer should authorize against unless the issuer is paying the acquirer
@@ -435,9 +435,8 @@ export interface AuthRuleCondition {
    *   the trailing hour up and until the authorization. Use an integer value.
    * - `CARD_DECLINE_COUNT_24H`: The number of declined transactions on the card in
    *   the trailing 24 hours up and until the authorization. Use an integer value.
-   * - `CARD_STATE`: The current state of the card associated with the transaction.
-   *   Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`,
-   *   `PENDING_FULFILLMENT`.
+   * - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+   *   `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
    * - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
    *   Valid values are `TRUE`, `FALSE`.
    * - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -458,25 +457,18 @@ export interface AuthRuleCondition {
    *   the service, e.g. "10001". When a service location is present in the network
    *   data, the service location postal code is used. Otherwise, falls back to the
    *   card acceptor postal code.
-   * - `CARD_AGE`: The age of the card in seconds at the time of the authorization.
-   *   Use an integer value.
+   * - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+   *   integer value.
    * - `IS_DOMESTIC`: Whether the merchant's country matches the card program's
    *   issuing country. Valid values are `TRUE`, `FALSE`. For programs with no
    *   issuing country configured, the issuing country is treated as `USA`.
    * - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
-   *   of the authorization. Use an integer value. For programs where Lithic does not
-   *   manage or retain account holder data, this attribute does not evaluate.
+   *   of evaluation. Use an integer value. For programs where Lithic does not manage
+   *   or retain account holder data, this attribute does not evaluate.
    * - `AMOUNT_Z_SCORE`: The z-score of the transaction amount relative to the
    *   entity's transaction history. Null if fewer than 30 approved transactions in
    *   the specified window. Requires `parameters.scope` and `parameters.interval`.
    *   Use a decimal value.
-   * - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-   *   entity over the specified window, in cents. Requires `parameters.scope` and
-   *   `parameters.interval`. Use a decimal value.
-   * - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-   *   amounts for the entity over the specified window, in cents. Null if fewer than
-   *   30 approved transactions in the specified window. Requires `parameters.scope`
-   *   and `parameters.interval`. Use a decimal value.
    * - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
    *   in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
    *   Requires `parameters.scope`.
@@ -486,8 +478,9 @@ export interface AuthRuleCondition {
    * - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
    *   Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
    * - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-   *   the entity over the last 30 days (rolling). Requires `parameters.scope`. Not
-   *   supported for `BUSINESS_ACCOUNT` scope. Use an integer value.
+   *   the entity since its most recent approved transaction, or over the last 30
+   *   days if there is none. Requires `parameters.scope`. Not supported for
+   *   `BUSINESS_ACCOUNT` scope. Use an integer value.
    * - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
    *   transaction for the entity, rounded to the nearest whole day. Requires
    *   `parameters.scope`. Use an integer value.
@@ -527,11 +520,11 @@ export interface AuthRuleCondition {
 
   /**
    * Additional parameters for certain attributes. Required when `attribute` is one
-   * of `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`,
-   * `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`,
-   * `TIME_SINCE_LAST_TRANSACTION`, or `DISTINCT_COUNTRY_COUNT` (require `scope`); or
-   * `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used
-   * for other attributes.
+   * of `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`,
+   * `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`, or
+   * `DISTINCT_COUNTRY_COUNT` (require `scope`); or `TRAVEL_SPEED` or
+   * `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
+   * attributes.
    */
   parameters?: AuthRuleCondition.Parameters;
 }
@@ -539,17 +532,16 @@ export interface AuthRuleCondition {
 export namespace AuthRuleCondition {
   /**
    * Additional parameters for certain attributes. Required when `attribute` is one
-   * of `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`,
-   * `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`,
-   * `TIME_SINCE_LAST_TRANSACTION`, or `DISTINCT_COUNTRY_COUNT` (require `scope`); or
-   * `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used
-   * for other attributes.
+   * of `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`, `IS_FIRST_TRANSACTION`,
+   * `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`, or
+   * `DISTINCT_COUNTRY_COUNT` (require `scope`); or `TRAVEL_SPEED` or
+   * `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
+   * attributes.
    */
   export interface Parameters {
     /**
-     * The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-     * `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-     * all-time history or a specific window (`7D`, `30D`, `90D`).
+     * The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+     * specific window (`7D`, `30D`, `90D`).
      */
     interval?: 'LIFETIME' | '7D' | '30D' | '90D';
 
@@ -868,17 +860,16 @@ export namespace Conditional3DSActionParameters {
      * - `ADDRESS_MATCH`: Lithic's evaluation result comparing transaction's address
      *   data with the cardholder KYC data if it exists. Valid values are `MATCH`,
      *   `MATCH_ADDRESS_ONLY`, `MATCH_ZIP_ONLY`,`MISMATCH`,`NOT_PRESENT`.
-     * - `CARD_STATE`: The current state of the card associated with the
-     *   authentication. Valid values are `CLOSED`, `OPEN`, `PAUSED`,
-     *   `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+     * - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+     *   `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
      * - `CARD_TYPE`: The type of the card associated with the authentication. Valid
      *   values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
      * - `CARD_PROGRAM_FAMILY`: The program family of the card associated with the
      *   authentication. Valid values are `CONSUMER`, `COMMERCIAL`.
      * - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
      *   `OK`, `BLOCKED`.
-     * - `CARD_AGE`: The age of the card in seconds at the time of the authentication.
-     *   Use an integer value.
+     * - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+     *   integer value.
      */
     attribute:
       | 'MCC'
@@ -1018,7 +1009,7 @@ export namespace ConditionalACHActionParameters {
      * - `COMPANY_NAME`: The name of the company initiating the ACH transaction.
      * - `COMPANY_ID`: The company ID (also known as Standard Entry Class (SEC) Company
      *   ID) of the entity initiating the ACH transaction.
-     * - `TIMESTAMP`: The timestamp of the ACH transaction in ISO 8601 format.
+     * - `TIMESTAMP`: The timestamp of the event in ISO 8601 format.
      * - `TRANSACTION_AMOUNT`: The amount of the ACH transaction in minor units
      *   (cents). Use an integer value.
      * - `SEC_CODE`: Standard Entry Class code indicating the type of ACH transaction.
@@ -1074,11 +1065,11 @@ export namespace ConditionalACHPaymentUpdateActionParameters {
      *   (Telephone-Initiated Entry), and others.
      * - `RETURN_REASON_CODE`: NACHA return reason code associated with the payment
      *   (for example, `R01`).
-     * - `ACCOUNT_AGE`: The age of the account in seconds at the time of the payment.
-     *   Use an integer value. For programs where Lithic does not manage or retain
-     *   account holder data, this attribute does not evaluate.
+     * - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
+     *   of evaluation. Use an integer value. For programs where Lithic does not manage
+     *   or retain account holder data, this attribute does not evaluate.
      * - `EXTERNAL_BANK_ACCOUNT_AGE`: The age of the external bank account in seconds
-     *   at the time of the payment. Use an integer value.
+     *   at the time of evaluation. Use an integer value.
      * - `EXTERNAL_BANK_ACCOUNT_VERIFICATION_METHOD`: The method used to verify the
      *   external bank account. Valid values are `MANUAL`, `MICRO_DEPOSIT`, `PRENOTE`,
      *   `EXTERNALLY_VERIFIED`, or `UNVERIFIED`.
@@ -1140,7 +1131,7 @@ export namespace ConditionalACHPaymentUpdateActionParameters {
  *   (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`,
  *   `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`,
  *   `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`,
- *   `UNKNOWN`, `CREDENTIAL_ON_FILE`, or `ECOMMERCE`.
+ *   `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
  * - `TRANSACTION_AMOUNT`: The base transaction amount (in cents) plus the acquirer
  *   fee field in the settlement/cardholder billing currency. This is the amount
  *   the issuer should authorize against unless the issuer is paying the acquirer
@@ -1165,9 +1156,8 @@ export namespace ConditionalACHPaymentUpdateActionParameters {
  *   the trailing hour up and until the authorization. Use an integer value.
  * - `CARD_DECLINE_COUNT_24H`: The number of declined transactions on the card in
  *   the trailing 24 hours up and until the authorization. Use an integer value.
- * - `CARD_STATE`: The current state of the card associated with the transaction.
- *   Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`,
- *   `PENDING_FULFILLMENT`.
+ * - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+ *   `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
  * - `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction.
  *   Valid values are `TRUE`, `FALSE`.
  * - `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`,
@@ -1188,25 +1178,18 @@ export namespace ConditionalACHPaymentUpdateActionParameters {
  *   the service, e.g. "10001". When a service location is present in the network
  *   data, the service location postal code is used. Otherwise, falls back to the
  *   card acceptor postal code.
- * - `CARD_AGE`: The age of the card in seconds at the time of the authorization.
- *   Use an integer value.
+ * - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+ *   integer value.
  * - `IS_DOMESTIC`: Whether the merchant's country matches the card program's
  *   issuing country. Valid values are `TRUE`, `FALSE`. For programs with no
  *   issuing country configured, the issuing country is treated as `USA`.
  * - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
- *   of the authorization. Use an integer value. For programs where Lithic does not
- *   manage or retain account holder data, this attribute does not evaluate.
+ *   of evaluation. Use an integer value. For programs where Lithic does not manage
+ *   or retain account holder data, this attribute does not evaluate.
  * - `AMOUNT_Z_SCORE`: The z-score of the transaction amount relative to the
  *   entity's transaction history. Null if fewer than 30 approved transactions in
  *   the specified window. Requires `parameters.scope` and `parameters.interval`.
  *   Use a decimal value.
- * - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
- *   entity over the specified window, in cents. Requires `parameters.scope` and
- *   `parameters.interval`. Use a decimal value.
- * - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
- *   amounts for the entity over the specified window, in cents. Null if fewer than
- *   30 approved transactions in the specified window. Requires `parameters.scope`
- *   and `parameters.interval`. Use a decimal value.
  * - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
  *   in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
  *   Requires `parameters.scope`.
@@ -1216,8 +1199,9 @@ export namespace ConditionalACHPaymentUpdateActionParameters {
  * - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
  *   Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
  * - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
- *   the entity over the last 30 days (rolling). Requires `parameters.scope`. Not
- *   supported for `BUSINESS_ACCOUNT` scope. Use an integer value.
+ *   the entity since its most recent approved transaction, or over the last 30
+ *   days if there is none. Requires `parameters.scope`. Not supported for
+ *   `BUSINESS_ACCOUNT` scope. Use an integer value.
  * - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
  *   transaction for the entity, rounded to the nearest whole day. Requires
  *   `parameters.scope`. Use an integer value.
@@ -1272,8 +1256,6 @@ export type ConditionalAttribute =
   | 'IS_DOMESTIC'
   | 'ACCOUNT_AGE'
   | 'AMOUNT_Z_SCORE'
-  | 'AVG_TRANSACTION_AMOUNT'
-  | 'STDEV_TRANSACTION_AMOUNT'
   | 'IS_NEW_COUNTRY'
   | 'IS_NEW_MCC'
   | 'IS_FIRST_TRANSACTION'
@@ -1376,10 +1358,10 @@ export namespace ConditionalCardTransactionUpdateActionParameters {
      * - `WALLET_TYPE`: For transactions using a digital wallet token, indicates the
      *   source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`,
      *   `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
-     * - `CARD_AGE`: The age of the card in seconds at the time of the transaction. Use
-     *   an integer value.
-     * - `ACCOUNT_AGE`: The age of the account in seconds at the time of the
-     *   transaction. Use an integer value. For programs where Lithic does not manage
+     * - `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an
+     *   integer value.
+     * - `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time
+     *   of evaluation. Use an integer value. For programs where Lithic does not manage
      *   or retain account holder data, this attribute does not evaluate.
      * - `SPEND_VELOCITY_COUNT`: The number of transactions matching the specified
      *   filters within the given period. Requires `parameters` with `scope`, `period`,
@@ -1391,13 +1373,6 @@ export namespace ConditionalCardTransactionUpdateActionParameters {
      *   entity's transaction history. Null if fewer than 30 approved transactions in
      *   the specified window. Requires `parameters.scope` and `parameters.interval`.
      *   Use a decimal value.
-     * - `AVG_TRANSACTION_AMOUNT`: The average approved transaction amount for the
-     *   entity over the specified window, in cents. Requires `parameters.scope` and
-     *   `parameters.interval`. Use a decimal value.
-     * - `STDEV_TRANSACTION_AMOUNT`: The standard deviation of approved transaction
-     *   amounts for the entity over the specified window, in cents. Null if fewer than
-     *   30 approved transactions in the specified window. Requires `parameters.scope`
-     *   and `parameters.interval`. Use a decimal value.
      * - `IS_NEW_COUNTRY`: Whether the transaction's merchant country has not been seen
      *   in the entity's transaction history. Valid values are `TRUE`, `FALSE`.
      *   Requires `parameters.scope`.
@@ -1407,8 +1382,9 @@ export namespace ConditionalCardTransactionUpdateActionParameters {
      * - `IS_FIRST_TRANSACTION`: Whether this is the first transaction for the entity.
      *   Valid values are `TRUE`, `FALSE`. Requires `parameters.scope`.
      * - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions for
-     *   the entity over the last 30 days (rolling). Requires `parameters.scope`. Use
-     *   an integer value.
+     *   the entity since its most recent approved transaction, or over the last 30
+     *   days if there is none. Requires `parameters.scope`. Not supported for
+     *   `BUSINESS_ACCOUNT` scope. Use an integer value.
      * - `TIME_SINCE_LAST_TRANSACTION`: The number of days since the last approved
      *   transaction for the entity, rounded to the nearest whole day. Requires
      *   `parameters.scope`. Use an integer value.
@@ -1452,8 +1428,6 @@ export namespace ConditionalCardTransactionUpdateActionParameters {
       | 'SPEND_VELOCITY_COUNT'
       | 'SPEND_VELOCITY_AMOUNT'
       | 'AMOUNT_Z_SCORE'
-      | 'AVG_TRANSACTION_AMOUNT'
-      | 'STDEV_TRANSACTION_AMOUNT'
       | 'IS_NEW_COUNTRY'
       | 'IS_NEW_MCC'
       | 'IS_FIRST_TRANSACTION'
@@ -1478,13 +1452,11 @@ export namespace ConditionalCardTransactionUpdateActionParameters {
     /**
      * Additional parameters for certain attributes. Required when `attribute` is
      * `SPEND_VELOCITY_COUNT` or `SPEND_VELOCITY_AMOUNT` (require `scope`, `period`,
-     * and optional `filters`); `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`,
-     * `STDEV_TRANSACTION_AMOUNT`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
+     * and optional `filters`); `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
      * `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`,
      * or `DISTINCT_COUNTRY_COUNT` (require `scope`, and additionally `interval` for
-     * the statistical attributes); or `TRAVEL_SPEED` or
-     * `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
-     * attributes.
+     * `AMOUNT_Z_SCORE`); or `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION`
+     * (require `unit`). Not used for other attributes.
      */
     parameters?: Condition.Parameters;
   }
@@ -1493,21 +1465,18 @@ export namespace ConditionalCardTransactionUpdateActionParameters {
     /**
      * Additional parameters for certain attributes. Required when `attribute` is
      * `SPEND_VELOCITY_COUNT` or `SPEND_VELOCITY_AMOUNT` (require `scope`, `period`,
-     * and optional `filters`); `AMOUNT_Z_SCORE`, `AVG_TRANSACTION_AMOUNT`,
-     * `STDEV_TRANSACTION_AMOUNT`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
+     * and optional `filters`); `AMOUNT_Z_SCORE`, `IS_NEW_COUNTRY`, `IS_NEW_MCC`,
      * `IS_FIRST_TRANSACTION`, `CONSECUTIVE_DECLINES`, `TIME_SINCE_LAST_TRANSACTION`,
      * or `DISTINCT_COUNTRY_COUNT` (require `scope`, and additionally `interval` for
-     * the statistical attributes); or `TRAVEL_SPEED` or
-     * `DISTANCE_FROM_LAST_TRANSACTION` (require `unit`). Not used for other
-     * attributes.
+     * `AMOUNT_Z_SCORE`); or `TRAVEL_SPEED` or `DISTANCE_FROM_LAST_TRANSACTION`
+     * (require `unit`). Not used for other attributes.
      */
     export interface Parameters {
       filters?: V2API.SpendVelocityFilters;
 
       /**
-       * The time window for statistical attributes (`AMOUNT_Z_SCORE`,
-       * `AVG_TRANSACTION_AMOUNT`, `STDEV_TRANSACTION_AMOUNT`). Use `LIFETIME` for
-       * all-time history or a specific window (`7D`, `30D`, `90D`).
+       * The time window for `AMOUNT_Z_SCORE`. Use `LIFETIME` for all-time history or a
+       * specific window (`7D`, `30D`, `90D`).
        */
       interval?: 'LIFETIME' | '7D' | '30D' | '90D';
 
@@ -1625,7 +1594,7 @@ export namespace ConditionalTokenizationActionParameters {
      *
      * The following attributes may be targeted:
      *
-     * - `TIMESTAMP`: The timestamp of the tokenization request in ISO 8601 format.
+     * - `TIMESTAMP`: The timestamp of the event in ISO 8601 format.
      * - `TOKENIZATION_CHANNEL`: The channel through which the tokenization request was
      *   initiated. Valid values are `DIGITAL_WALLET`, `MERCHANT`.
      * - `TOKENIZATION_SOURCE`: The source of the tokenization request. Valid values
@@ -1666,8 +1635,8 @@ export namespace ConditionalTokenizationActionParameters {
      *     `USER_ID_OS_ID_PAIRING_TOO_NEW`, `USER_ID_TOO_NEW`
      * - `TOKEN_REQUESTOR_ID`: Unique identifier for the entity requesting the token.
      * - `WALLET_TOKEN_STATUS`: The current status of the wallet token.
-     * - `CARD_STATE`: The state of the card being tokenized. Valid values are
-     *   `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+     * - `CARD_STATE`: The current state of the card. Valid values are `CLOSED`,
+     *   `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
      */
     attribute:
       | 'TIMESTAMP'
