@@ -206,9 +206,17 @@ export namespace DisputeV2 {
       polarity: 'CREDIT' | 'DEBIT';
 
       /**
-       * Stage at which the financial event occurred
+       * Stage at which the financial event occurred. `FINAL_CHARGEBACK` applies to
+       * American Express only, where the issuer disputes the representment and liability
+       * moves back to the acquirer
        */
-      stage: 'CHARGEBACK' | 'REPRESENTMENT' | 'PREARBITRATION' | 'ARBITRATION' | 'COLLABORATION';
+      stage:
+        | 'CHARGEBACK'
+        | 'REPRESENTMENT'
+        | 'FINAL_CHARGEBACK'
+        | 'PREARBITRATION'
+        | 'ARBITRATION'
+        | 'COLLABORATION';
     }
   }
 
