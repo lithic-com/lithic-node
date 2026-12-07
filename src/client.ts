@@ -505,7 +505,7 @@ export interface ClientOptions {
  * API Client for interfacing with the Lithic API.
  */
 export class Lithic {
-  apiKey: string;
+  apiKey: string | undefined;
   webhookSecret: string | null;
 
   baseURL: string;
@@ -540,11 +540,6 @@ export class Lithic {
     webhookSecret = readEnv('LITHIC_WEBHOOK_SECRET') ?? null,
     ...opts
   }: ClientOptions = {}) {
-    if (apiKey === undefined) {
-      throw new Errors.LithicError(
-        "The LITHIC_API_KEY environment variable is missing or empty; either provide it, or instantiate the Lithic client with an apiKey option, like new Lithic({ apiKey: 'My Lithic API Key' }).",
-      );
-    }
 
     const options: ClientOptions = {
       apiKey,
@@ -638,6 +633,11 @@ export class Lithic {
   }
 
   protected async authHeaders(opts: FinalRequestOptions): Promise<NullableHeaders | undefined> {
+    if (this.apiKey === undefined) {
+      throw new Errors.LithicError(
+        "The LITHIC_API_KEY environment variable is missing or empty; either provide it, or instantiate the Lithic client with an apiKey option, like new Lithic({ apiKey: 'My Lithic API Key' }).",
+      );
+    }
     return buildHeaders([{ Authorization: this.apiKey }]);
   }
 
