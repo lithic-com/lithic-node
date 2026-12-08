@@ -163,6 +163,8 @@ export namespace ManagementOperationTransaction {
       | 'CURRENCY_CONVERSION_REVERSAL'
       | 'INTEREST'
       | 'INTEREST_REVERSAL'
+      | 'EXTERNAL_INTEREST_EARNED'
+      | 'EXTERNAL_INTEREST_EARNED_REVERSAL'
       | 'INSTALLMENT_FEE'
       | 'INSTALLMENT_FEE_REVERSAL'
       | 'LATE_PAYMENT'
@@ -229,7 +231,8 @@ export interface ManagementOperationCreateParams {
     | 'ANNUAL'
     | 'QUARTERLY'
     | 'MONTHLY'
-    | 'FEE';
+    | 'FEE'
+    | 'EXTERNAL_INTEREST_EARNED';
 
   financial_account_token: string;
 
