@@ -197,11 +197,6 @@ export interface Account {
     | 'INTERNAL_REVIEW'
     | 'OTHER'
     | null;
-
-  /**
-   * @deprecated
-   */
-  verification_address?: Account.VerificationAddress;
 }
 
 export namespace Account {
@@ -251,44 +246,6 @@ export namespace Account {
      * Phone number of the individual.
      */
     phone_number: string;
-  }
-
-  /**
-   * @deprecated
-   */
-  export interface VerificationAddress {
-    /**
-     * Valid deliverable address (no PO boxes).
-     */
-    address1: string;
-
-    /**
-     * City name.
-     */
-    city: string;
-
-    /**
-     * Country name. Only USA is currently supported.
-     */
-    country: string;
-
-    /**
-     * Valid postal code. Only USA postal codes (ZIP codes) are currently supported,
-     * entered as a five-digit postal code or nine-digit postal code (ZIP+4) using the
-     * format 12345-1234.
-     */
-    postal_code: string;
-
-    /**
-     * Valid state code. Only USA state codes are currently supported, entered in
-     * uppercase ISO 3166-2 two-character format.
-     */
-    state: string;
-
-    /**
-     * Unit or apartment number (if applicable).
-     */
-    address2?: string;
   }
 }
 
@@ -435,36 +392,6 @@ export interface AccountUpdateParams {
     | 'INTERNAL_REVIEW'
     | 'OTHER'
     | null;
-
-  /**
-   * @deprecated Address used during Address Verification Service (AVS) checks during
-   * transactions if enabled via Auth Rules. This field is deprecated as AVS checks
-   * are no longer supported by Auth Rules. The field will be removed from the schema
-   * in a future release.
-   */
-  verification_address?: AccountUpdateParams.VerificationAddress;
-}
-
-export namespace AccountUpdateParams {
-  /**
-   * @deprecated Address used during Address Verification Service (AVS) checks during
-   * transactions if enabled via Auth Rules. This field is deprecated as AVS checks
-   * are no longer supported by Auth Rules. The field will be removed from the schema
-   * in a future release.
-   */
-  export interface VerificationAddress {
-    address1?: string;
-
-    address2?: string;
-
-    city?: string;
-
-    country?: string;
-
-    postal_code?: string;
-
-    state?: string;
-  }
 }
 
 export interface AccountListParams extends CursorPageParams {
