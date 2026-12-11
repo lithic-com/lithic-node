@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.152.0](https://github.com/lithic-com/lithic-node/compare/v0.151.0...v0.152.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add ATM_DEPOSIT_MISSING reason to dispute intake claims ([cc17a67](https://github.com/lithic-com/lithic-node/commit/cc17a67deda89392d21ce94ba35355dc5d338a5e))
+* **api:** add card_tags filter to list auth rules endpoint ([14ea2b5](https://github.com/lithic-com/lithic-node/commit/14ea2b5864f477006e9604304b498f9354989486))
+* **api:** add external interest earned event types to management operations ([8ee872f](https://github.com/lithic-com/lithic-node/commit/8ee872f02dccb54e76d71fc1e012715645471095))
+* **api:** add FINAL_CHARGEBACK stage to dispute financial events for American Express disputes ([be2e927](https://github.com/lithic-com/lithic-node/commit/be2e927d3f89bdafb0c027d02714fee16e62cbe1))
+* **api:** Remove deprecated verification_address from the account spec ([0025f28](https://github.com/lithic-com/lithic-node/commit/0025f28705adc7ed2f994bbad2beb440fcbe5844))
+
+
+### Bug Fixes
+
+* **api:** remove AVG and STDEV transaction amount attributes from auth rule conditions ([4f6dc1e](https://github.com/lithic-com/lithic-node/commit/4f6dc1e0fcdcc0fdab79f401a990787908cc6222))
+
+
+### Documentation
+
+* **api:** clarify transaction event detailed_results include the ASA failure on fallback declines ([c032a7f](https://github.com/lithic-com/lithic-node/commit/c032a7f69e4140b48347736de9e9810f560f198a))
+
 ## [0.151.0](https://github.com/lithic-com/lithic-node/compare/v0.150.0...v0.151.0) (2026-12-03)
 
 
