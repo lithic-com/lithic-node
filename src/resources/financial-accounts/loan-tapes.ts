@@ -105,6 +105,11 @@ export interface LoanTape {
   credit_product_token: string;
 
   /**
+   * 3-character alphabetic ISO 4217 code for the currency of the loan tape
+   */
+  currency: string;
+
+  /**
    * Date of transactions that this loan tape covers
    */
   date: string;

@@ -105,6 +105,11 @@ export interface Statement {
   credit_product_token: string | null;
 
   /**
+   * 3-character alphabetic ISO 4217 code for the currency of the statement
+   */
+  currency: string;
+
+  /**
    * Number of days in the billing cycle
    */
   days_in_billing_cycle: number;

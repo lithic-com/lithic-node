@@ -91,6 +91,11 @@ export interface InstallmentPlan {
   created: string;
 
   /**
+   * 3-character alphabetic ISO 4217 code for the currency of the installment plan
+   */
+  currency: string;
+
+  /**
    * Enrollment fee charged when the plan was created in cents
    */
   fee_amount: number;
