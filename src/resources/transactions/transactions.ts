@@ -437,6 +437,7 @@ export interface Transaction {
 
   result:
     | 'ACCOUNT_PAUSED'
+    | 'ACCOUNT_STATE_REVIEW'
     | 'ACCOUNT_STATE_TRANSACTION_FAIL'
     | 'APPROVED'
     | 'BANK_CONNECTION_ERROR'
@@ -444,6 +445,7 @@ export interface Transaction {
     | 'CARD_CLOSED'
     | 'CARD_PAUSED'
     | 'DECLINED'
+    | 'DO_NOT_HONOR_ADVICE'
     | 'FRAUD_ADVICE'
     | 'IGNORED_TTL_EXPIRY'
     | 'SUSPECTED_FRAUD'
@@ -454,11 +456,13 @@ export interface Transaction {
     | 'INSUFFICIENT_FUNDS_PRELOAD'
     | 'INVALID_TRANSACTION'
     | 'MERCHANT_BLACKLIST'
+    | 'MERCHANT_INVALID_ADVICE'
     | 'ORIGINAL_NOT_FOUND'
     | 'PREVIOUSLY_COMPLETED'
     | 'SINGLE_USE_RECHARGED'
     | 'SWITCH_INOPERATIVE_ADVICE'
     | 'UNAUTHORIZED_MERCHANT'
+    | 'UNKNOWN_CARDUSER'
     | 'UNKNOWN_HOST_TIMEOUT'
     | 'USER_TRANSACTION_LIMIT';
 
@@ -875,6 +879,7 @@ export namespace Transaction {
 
     result:
       | 'ACCOUNT_PAUSED'
+      | 'ACCOUNT_STATE_REVIEW'
       | 'ACCOUNT_STATE_TRANSACTION_FAIL'
       | 'APPROVED'
       | 'BANK_CONNECTION_ERROR'
@@ -882,6 +887,7 @@ export namespace Transaction {
       | 'CARD_CLOSED'
       | 'CARD_PAUSED'
       | 'DECLINED'
+      | 'DO_NOT_HONOR_ADVICE'
       | 'FRAUD_ADVICE'
       | 'IGNORED_TTL_EXPIRY'
       | 'SUSPECTED_FRAUD'
@@ -892,11 +898,13 @@ export namespace Transaction {
       | 'INSUFFICIENT_FUNDS_PRELOAD'
       | 'INVALID_TRANSACTION'
       | 'MERCHANT_BLACKLIST'
+      | 'MERCHANT_INVALID_ADVICE'
       | 'ORIGINAL_NOT_FOUND'
       | 'PREVIOUSLY_COMPLETED'
       | 'SINGLE_USE_RECHARGED'
       | 'SWITCH_INOPERATIVE_ADVICE'
       | 'UNAUTHORIZED_MERCHANT'
+      | 'UNKNOWN_CARDUSER'
       | 'UNKNOWN_HOST_TIMEOUT'
       | 'USER_TRANSACTION_LIMIT';
 
