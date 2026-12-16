@@ -443,14 +443,15 @@ export namespace Payment {
      * - `ACH_ORIGINATION_INITIATED` - ACH origination received and pending
      *   approval/release from an ACH hold.
      * - `ACH_ORIGINATION_REVIEWED` - ACH origination has completed the review process.
+     * - `ACH_ORIGINATION_SUBMITTED` - ACH origination file has been submitted and is
+     *   awaiting acknowledgement from the Federal Reserve.
      * - `ACH_ORIGINATION_CANCELLED` - ACH origination has been cancelled.
      * - `ACH_ORIGINATION_PROCESSED` - ACH origination has been processed and sent to
      *   the Federal Reserve.
      * - `ACH_ORIGINATION_SETTLED` - ACH origination has settled.
      * - `ACH_ORIGINATION_RELEASED` - ACH origination released from pending to
      *   available balance.
-     * - `ACH_ORIGINATION_REJECTED` - ACH origination was rejected and not sent to the
-     *   Federal Reserve.
+     * - `ACH_ORIGINATION_REJECTED` - ACH origination was rejected and will not settle.
      * - `ACH_RECEIPT_PROCESSED` - ACH receipt pending release from an ACH holder.
      * - `ACH_RECEIPT_SETTLED` - ACH receipt funds have settled.
      * - `ACH_RECEIPT_RELEASED` - ACH receipt released from pending to available
@@ -508,6 +509,7 @@ export namespace Payment {
       | 'ACH_ORIGINATION_RELEASED'
       | 'ACH_ORIGINATION_REVIEWED'
       | 'ACH_ORIGINATION_SETTLED'
+      | 'ACH_ORIGINATION_SUBMITTED'
       | 'ACH_RECEIPT_PROCESSED'
       | 'ACH_RECEIPT_RELEASED'
       | 'ACH_RECEIPT_RELEASED_EARLY'
