@@ -34,7 +34,7 @@ export class Events extends APIResource {
   }
 
   /**
-   * List all events.
+   * List all events. Events older than 90 days are not returned.
    */
   list(
     query: EventListParams | null | undefined = {},
