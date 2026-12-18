@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.153.0](https://github.com/lithic-com/lithic-node/compare/v0.152.0...v0.153.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add ACH_ORIGINATION_SUBMITTED event type to payment simulate action ([35fb7bc](https://github.com/lithic-com/lithic-node/commit/35fb7bce1addb72a611e5e32e4e51be02f3f9bf3))
+* **api:** increase maximum page_size to 250 for event and event subscription list endpoints ([c4e649f](https://github.com/lithic-com/lithic-node/commit/c4e649fe75a1e26c363187f2bbad3da71caf61bf))
+
+
+### Documentation
+
+* **api:** document 409 conflict responses for external payment create, release, and cancel ([88b7358](https://github.com/lithic-com/lithic-node/commit/88b7358265e6d226ed1dcedd1b3d4c0bd22ca120))
+
 ## [0.152.0](https://github.com/lithic-com/lithic-node/compare/v0.151.0...v0.152.0) (2026-12-16)
 
 
