@@ -945,6 +945,7 @@ export interface PaymentSimulateActionParams {
    */
   event_type:
     | 'ACH_ORIGINATION_REVIEWED'
+    | 'ACH_ORIGINATION_SUBMITTED'
     | 'ACH_ORIGINATION_RELEASED'
     | 'ACH_ORIGINATION_PROCESSED'
     | 'ACH_ORIGINATION_SETTLED'
