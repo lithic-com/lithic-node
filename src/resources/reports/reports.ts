@@ -32,6 +32,11 @@ export interface NetworkTotal {
   currency: string;
 
   /**
+   * Date the funds are expected to be transferred. YYYY-MM-DD format.
+   */
+  expected_value_date: string;
+
+  /**
    * The institution that activity occurred on. For Mastercard: ICA (Interbank Card
    * Association). For Maestro: institution ID. For Visa: lowest level SRE
    * (Settlement Reporting Entity).
@@ -45,13 +50,25 @@ export interface NetworkTotal {
   is_complete: boolean;
 
   /**
-   * Card network where the transaction took place. ALLPOINT, AMEX, VISA, MASTERCARD,
-   * MAESTRO, or INTERLINK.
+   * Date the network total is reported on in the Settlement Summary and Details.
+   * YYYY-MM-DD format.
    */
-  network: 'ALLPOINT' | 'AMEX' | 'VISA' | 'MASTERCARD' | 'MAESTRO' | 'INTERLINK';
+  lithic_report_date: string;
 
   /**
-   * Date that the network total record applies to. YYYY-MM-DD format.
+   * Card network where the transaction took place.
+   */
+  network: 'ALLPOINT' | 'AMEX' | 'VISA' | 'MASTERCARD' | 'MAESTRO' | 'INTERLINK' | 'MONEYPASS' | 'NYCE';
+
+  /**
+   * Date the network uses for activity during authorization and in reporting.
+   * YYYY-MM-DD format.
+   */
+  network_report_date: string;
+
+  /**
+   * @deprecated Deprecated: Use `network_report_date`. Date that the network total
+   * record applies to. YYYY-MM-DD format.
    */
   report_date: string;
 

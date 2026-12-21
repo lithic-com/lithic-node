@@ -66,23 +66,61 @@ export interface NetworkTotalListParams extends CursorPageParams {
   institution_id?: string;
 
   /**
-   * Network to filter on.
+   * Singular Lithic report date to filter on (YYYY-MM-DD). Cannot be populated in
+   * conjunction with lithic_report_date_begin or lithic_report_date_end
    */
-  network?: 'ALLPOINT' | 'AMEX' | 'VISA' | 'MASTERCARD' | 'MAESTRO' | 'INTERLINK';
+  lithic_report_date?: string;
 
   /**
-   * Singular report date to filter on (YYYY-MM-DD). Cannot be populated in
-   * conjunction with report_date_begin or report_date_end.
+   * Earliest Lithic report date to filter on, inclusive (YYYY-MM-DD)
+   */
+  lithic_report_date_begin?: string;
+
+  /**
+   * Latest Lithic report date to filter on, inclusive (YYYY-MM-DD)
+   */
+  lithic_report_date_end?: string;
+
+  /**
+   * Network to filter on.
+   */
+  network?: 'ALLPOINT' | 'AMEX' | 'VISA' | 'MASTERCARD' | 'MAESTRO' | 'INTERLINK' | 'MONEYPASS' | 'NYCE';
+
+  /**
+   * Singular network report date to filter on (YYYY-MM-DD). Cannot be populated in
+   * conjunction with network_report_date_begin, network_report_date_end or the
+   * report_date parameters
+   */
+  network_report_date?: string;
+
+  /**
+   * Earliest network report date to filter on, inclusive (YYYY-MM-DD). Cannot be
+   * populated in conjunction with the report_date parameters
+   */
+  network_report_date_begin?: string;
+
+  /**
+   * Latest network report date to filter on, inclusive (YYYY-MM-DD). Cannot be
+   * populated in conjunction with the report_date parameters
+   */
+  network_report_date_end?: string;
+
+  /**
+   * Deprecated: Use network_report_date. Singular report date to filter on
+   * (YYYY-MM-DD). Cannot be populated in conjunction with report_date_begin or
+   * report_date_end
    */
   report_date?: string;
 
   /**
-   * Earliest report date to filter on, inclusive (YYYY-MM-DD).
+   * Deprecated: Use network_report_date_begin. Earliest report date to filter on,
+   * inclusive (YYYY-MM-DD)
    */
   report_date_begin?: string;
 
   /**
-   * Latest report date to filter on, inclusive (YYYY-MM-DD).
+   * Deprecated: Use network_report_date_end. Latest report date to filter on,
+   * inclusive (YYYY-MM-DD)
    */
   report_date_end?: string;
 
