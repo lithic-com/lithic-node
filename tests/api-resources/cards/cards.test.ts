@@ -151,6 +151,56 @@ describe('resource cards', () => {
     });
   });
 
+  test('createWithPan: only required params', async () => {
+    const responsePromise = client.cards.createWithPan({ type: 'MERCHANT_LOCKED' });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('createWithPan: required and optional params', async () => {
+    const response = await client.cards.createWithPan({
+      type: 'MERCHANT_LOCKED',
+      include: ['cvv'],
+      account_token: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+      bulk_order_token: '5e9483eb-8103-4e16-9794-2106111b2eca',
+      card_program_token: '5e9483eb-8103-4e16-9794-2106111b2eca',
+      carrier: { qr_code_url: 'qr_code_url' },
+      digital_card_art_token: '5e9483eb-8103-4e16-9794-2106111b2eca',
+      exp_month: '06',
+      exp_year: '2027',
+      memo: 'New Card',
+      pin: 'pin',
+      product_id: '1',
+      replacement_account_token: '5e9483eb-8103-4e16-9794-2106111b2eca',
+      replacement_comment: 'replacement_comment',
+      replacement_for: '5e9483eb-8103-4e16-9794-2106111b2eca',
+      replacement_substatus: 'LOST',
+      shipping_address: {
+        address1: '5 Broad Street',
+        city: 'NEW YORK',
+        country: 'USA',
+        first_name: 'Michael',
+        last_name: 'Bluth',
+        postal_code: '10001-1809',
+        state: 'NY',
+        address2: 'Unit 25A',
+        email: 'johnny@appleseed.com',
+        line2_text: 'The Bluth Company',
+        phone_number: '+15555555555',
+      },
+      shipping_method: '2_DAY',
+      spend_limit: 0,
+      spend_limit_duration: 'ANNUALLY',
+      state: 'OPEN',
+      tags: { 'risk-level': 'high' },
+    });
+  });
+
   test('embed: only required params', async () => {
     const responsePromise = client.cards.embed({ embed_request: 'embed_request', hmac: 'hmac' });
     const rawResponse = await responsePromise.asResponse();
@@ -281,6 +331,28 @@ describe('resource cards', () => {
     const dataAndResponse = await responsePromise.withResponse();
     expect(dataAndResponse.data).toBe(response);
     expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('retrieveWithPan', async () => {
+    const responsePromise = client.cards.retrieveWithPan('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('retrieveWithPan: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.cards.retrieveWithPan(
+        '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+        { include: ['cvv'] },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Lithic.NotFoundError);
   });
 
   test('searchByPan: only required params', async () => {

@@ -145,6 +145,23 @@ export class Cards extends APIResource {
   }
 
   /**
+   * Create a card and return it including the full PAN, and optionally the CVV.
+   * Accepts the same parameters as Create card, except `bulk_order_token`, which is
+   * not supported. Requires PCI access on your program.
+   *
+   * @example
+   * ```ts
+   * const card = await client.cards.createWithPan({
+   *   type: 'MERCHANT_LOCKED',
+   * });
+   * ```
+   */
+  createWithPan(params: CardCreateWithPanParams, options?: RequestOptions): APIPromise<Card> {
+    const { include, ...body } = params;
+    return this._client.post('/v1/cards/with_pan', { query: { include }, body, ...options });
+  }
+
+  /**
    * **Deprecated.** Use the modern embedded card flow instead: create a session with
    * `POST /v1/cards/{card_token}/embed` and render it via `GET /v1/embed`.
    *
@@ -415,10 +432,31 @@ export class Cards extends APIResource {
   }
 
   /**
+   * Get a card including the full PAN, and optionally the CVV. Requires PCI access
+   * on your program.
+   *
+   * @example
+   * ```ts
+   * const card = await client.cards.retrieveWithPan(
+   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   * );
+   * ```
+   */
+  retrieveWithPan(
+    cardToken: string,
+    query: CardRetrieveWithPanParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<Card> {
+    return this._client.get(path`/v1/cards/${cardToken}/with_pan`, { query, ...options });
+  }
+
+  /**
    * Get card configuration such as spend limit and state. Customers must be PCI
    * compliant to use this endpoint. Please contact
-   * [support.lithic.com](https://support.lithic.com/) for questions. _Note: this is
-   * a `POST` endpoint because it is more secure to send sensitive data in a request
+   * [support.lithic.com](https://support.lithic.com/) for questions. Scoped API keys
+   * do not receive `pan` or `cvv` from this endpoint. Use
+   * `GET /v1/cards/{card_token}/with_pan` to retrieve the CVV. _Note: this is a
+   * `POST` endpoint because it is more secure to send sensitive data in a request
    * body than in a URL._
    *
    * @example
@@ -1338,6 +1376,246 @@ export interface CardConvertPhysicalParams {
     | 'STANDARD_WITH_TRACKING';
 }
 
+export interface CardCreateWithPanParams {
+  /**
+   * Body param: Card types:
+   *
+   * - `VIRTUAL` - Card will authorize at any merchant and can be added to a digital
+   *   wallet like Apple Pay or Google Pay (if the card program is digital
+   *   wallet-enabled).
+   * - `PHYSICAL` - Manufactured and sent to the cardholder. We offer white label
+   *   branding, credit, ATM, PIN debit, chip/EMV, NFC and magstripe functionality.
+   *   Reach out at [lithic.com/contact](https://lithic.com/contact) for more
+   *   information.
+   * - `SINGLE_USE` - Card is closed upon first successful authorization.
+   * - `MERCHANT_LOCKED` - Card is locked to the first merchant that successfully
+   *   authorizes the card.
+   * - `UNLOCKED` - _[Deprecated]_ Similar behavior to VIRTUAL cards, please use
+   *   VIRTUAL instead.
+   * - `DIGITAL_WALLET` - _[Deprecated]_ Similar behavior to VIRTUAL cards, please
+   *   use VIRTUAL instead.
+   */
+  type: 'MERCHANT_LOCKED' | 'PHYSICAL' | 'SINGLE_USE' | 'VIRTUAL' | 'UNLOCKED' | 'DIGITAL_WALLET';
+
+  /**
+   * Query param: Additional data to include in the response. Pass `cvv` to also
+   * return the card's CVV.
+   */
+  include?: Array<'cvv'>;
+
+  /**
+   * Body param: Globally unique identifier for the account that the card will be
+   * associated with. Required for programs enrolling users using the
+   * [/account_holders endpoint](https://docs.lithic.com/docs/account-holders-kyc).
+   * See [Managing Your Program](doc:managing-your-program) for more information.
+   */
+  account_token?: string;
+
+  /**
+   * Body param: Globally unique identifier for an existing bulk order to associate
+   * this card with. When specified, the card will be added to the bulk order for
+   * batch shipment. Only applicable to cards of type PHYSICAL
+   */
+  bulk_order_token?: string;
+
+  /**
+   * Body param: For card programs with more than one BIN range. This must be
+   * configured with Lithic before use. Identifies the card program/BIN range under
+   * which to create the card. If omitted, will utilize the program's default
+   * `card_program_token`. In Sandbox, use 00000000-0000-0000-1000-000000000000 and
+   * 00000000-0000-0000-2000-000000000000 to test creating cards on specific card
+   * programs.
+   */
+  card_program_token?: string;
+
+  /**
+   * Body param
+   */
+  carrier?: Shared.Carrier;
+
+  /**
+   * Body param: Specifies the digital card art to be displayed in the user’s digital
+   * wallet after tokenization. This artwork must be approved by Mastercard and
+   * configured by Lithic to use. See
+   * [Flexible Card Art Guide](https://docs.lithic.com/docs/about-digital-wallets#flexible-card-art).
+   */
+  digital_card_art_token?: string;
+
+  /**
+   * Body param: Two digit (MM) expiry month. If neither `exp_month` nor `exp_year`
+   * is provided, an expiration date five years in the future will be generated. Five
+   * years is the maximum expiration date. Cards expire at the end of this month in
+   * UTC. A card with expiry month 01 can be used through 23:59:59 UTC on January 31
+   * and is declined from 00:00:00 UTC on February 1.
+   */
+  exp_month?: string;
+
+  /**
+   * Body param: Four digit (yyyy) expiry year. If neither `exp_month` nor `exp_year`
+   * is provided, an expiration date five years in the future will be generated. Five
+   * years is the maximum expiration date.
+   */
+  exp_year?: string;
+
+  /**
+   * Body param: Friendly name to identify the card.
+   */
+  memo?: string;
+
+  /**
+   * Body param: Encrypted PIN block (in base64). Applies to cards of type `PHYSICAL`
+   * and `VIRTUAL`. See
+   * [Encrypted PIN Block](https://docs.lithic.com/docs/cards#encrypted-pin-block).
+   */
+  pin?: string;
+
+  /**
+   * Body param: Only applicable to cards of type `PHYSICAL`. This must be configured
+   * with Lithic before use. Specifies the configuration (i.e., physical card art)
+   * that the card should be manufactured with.
+   */
+  product_id?: string;
+
+  /**
+   * Body param: Restricted field limited to select use cases. Lithic will reach out
+   * directly if this field should be used. Globally unique identifier for the
+   * replacement card's account. If this field is specified, `replacement_for` must
+   * also be specified. If `replacement_for` is specified and this field is omitted,
+   * the replacement card's account will be inferred from the card being replaced.
+   */
+  replacement_account_token?: string;
+
+  /**
+   * Body param: Additional context or information related to the card that this card
+   * will replace.
+   */
+  replacement_comment?: string;
+
+  /**
+   * Body param: Globally unique identifier for the card that this card will replace.
+   * If the card type is `PHYSICAL` it will be replaced by a `PHYSICAL` card. If the
+   * card type is `VIRTUAL` it will be replaced by a `VIRTUAL` card.
+   */
+  replacement_for?: string;
+
+  /**
+   * Body param: Card state substatus values for the card that this card will
+   * replace:
+   *
+   * - `LOST` - The physical card is no longer in the cardholder's possession due to
+   *   being lost or never received by the cardholder.
+   * - `COMPROMISED` - Card information has been exposed, potentially leading to
+   *   unauthorized access. This may involve physical card theft, cloning, or online
+   *   data breaches.
+   * - `DAMAGED` - The physical card is not functioning properly, such as having chip
+   *   failures or a demagnetized magnetic stripe.
+   * - `END_USER_REQUEST` - The cardholder requested the closure of the card for
+   *   reasons unrelated to fraud or damage, such as switching to a different product
+   *   or closing the account.
+   * - `ISSUER_REQUEST` - The issuer closed the card for reasons unrelated to fraud
+   *   or damage, such as account inactivity, product or policy changes, or
+   *   technology upgrades.
+   * - `NOT_ACTIVE` - The card hasn’t had any transaction activity for a specified
+   *   period, applicable to statuses like `PAUSED` or `CLOSED`.
+   * - `SUSPICIOUS_ACTIVITY` - The card has one or more suspicious transactions or
+   *   activities that require review. This can involve prompting the cardholder to
+   *   confirm legitimate use or report confirmed fraud.
+   * - `INTERNAL_REVIEW` - The card is temporarily paused pending further internal
+   *   review.
+   * - `EXPIRED` - The card has expired and has been closed without being reissued.
+   * - `UNDELIVERABLE` - The card cannot be delivered to the cardholder and has been
+   *   returned.
+   * - `OTHER` - The reason for the status does not fall into any of the above
+   *   categories. A comment should be provided to specify the reason.
+   */
+  replacement_substatus?:
+    | 'LOST'
+    | 'COMPROMISED'
+    | 'DAMAGED'
+    | 'END_USER_REQUEST'
+    | 'ISSUER_REQUEST'
+    | 'NOT_ACTIVE'
+    | 'SUSPICIOUS_ACTIVITY'
+    | 'INTERNAL_REVIEW'
+    | 'EXPIRED'
+    | 'UNDELIVERABLE'
+    | 'OTHER';
+
+  /**
+   * Body param
+   */
+  shipping_address?: Shared.ShippingAddress;
+
+  /**
+   * Body param: Shipping method for the card. Only applies to cards of type
+   * PHYSICAL. Use of options besides `STANDARD` require additional permissions.
+   *
+   * - `STANDARD` - USPS regular mail or similar international option, with no
+   *   tracking
+   * - `STANDARD_WITH_TRACKING` - USPS regular mail or similar international option,
+   *   with tracking
+   * - `PRIORITY` - USPS Priority, 1-3 day shipping, with tracking
+   * - `EXPRESS` - FedEx or UPS depending on card manufacturer, Express, 3-day
+   *   shipping, with tracking
+   * - `2_DAY` - FedEx or UPS depending on card manufacturer, 2-day shipping, with
+   *   tracking
+   * - `EXPEDITED` - FedEx or UPS depending on card manufacturer, Standard Overnight
+   *   or similar international option, with tracking
+   * - `BULK` - Card will be shipped as part of a bulk fulfillment order. The
+   *   shipping method and timeline are inherited from the parent bulk order.
+   */
+  shipping_method?:
+    | '2_DAY'
+    | 'BULK'
+    | 'EXPEDITED'
+    | 'EXPRESS'
+    | 'PRIORITY'
+    | 'STANDARD'
+    | 'STANDARD_WITH_TRACKING';
+
+  /**
+   * Body param: Amount (in cents) to limit approved authorizations (e.g. 100000
+   * would be a $1,000 limit). Transaction requests above the spend limit will be
+   * declined. Note that a spend limit of 0 is effectively no limit, and should only
+   * be used to reset or remove a prior limit. Only a limit of 1 or above will result
+   * in declined transactions due to checks against the card limit.
+   */
+  spend_limit?: number;
+
+  /**
+   * Body param: Spend limit duration values:
+   *
+   * - `ANNUALLY` - Card will authorize transactions up to spend limit for the
+   *   trailing year.
+   * - `FOREVER` - Card will authorize only up to spend limit for the entire lifetime
+   *   of the card.
+   * - `MONTHLY` - Card will authorize transactions up to spend limit for the
+   *   trailing month. To support recurring monthly payments, which can occur on
+   *   different day every month, the time window we consider for monthly velocity
+   *   starts 6 days after the current calendar date one month prior.
+   * - `TRANSACTION` - Card will authorize multiple transactions if each individual
+   *   transaction is under the spend limit.
+   */
+  spend_limit_duration?: SpendLimitDuration;
+
+  /**
+   * Body param: Card state values:
+   *
+   * - `OPEN` - Card will approve authorizations (if they match card and account
+   *   parameters).
+   * - `PAUSED` - Card will decline authorizations, but can be resumed at a later
+   *   time.
+   */
+  state?: 'OPEN' | 'PAUSED';
+
+  /**
+   * Body param: Key-value pairs to tag the card with. A replacement card does not
+   * inherit tags from the card it replaces. A card can have at most 50 tags, with
+   * keys up to 40 characters and values up to 500 characters
+   */
+  tags?: { [key: string]: string };
+}
+
 export interface CardEmbedParams {
   /**
    * A base64 encoded JSON string of an EmbedRequest to specify which card to load.
@@ -1578,6 +1856,14 @@ export interface CardRenewParams {
     | 'STANDARD_WITH_TRACKING';
 }
 
+export interface CardRetrieveWithPanParams {
+  /**
+   * Additional data to include in the response. Pass `cvv` to also return the card's
+   * CVV.
+   */
+  include?: Array<'cvv'>;
+}
+
 export interface CardSearchByPanParams {
   /**
    * The PAN for the card being retrieved.
@@ -1628,6 +1914,7 @@ export declare namespace Cards {
     type CardUpdateParams as CardUpdateParams,
     type CardListParams as CardListParams,
     type CardConvertPhysicalParams as CardConvertPhysicalParams,
+    type CardCreateWithPanParams as CardCreateWithPanParams,
     type CardEmbedParams as CardEmbedParams,
     type CardGetEmbedHTMLParams,
     type CardGetEmbedURLParams,
@@ -1635,6 +1922,7 @@ export declare namespace Cards {
     type CardReassignAccountParams as CardReassignAccountParams,
     type CardReissueParams as CardReissueParams,
     type CardRenewParams as CardRenewParams,
+    type CardRetrieveWithPanParams as CardRetrieveWithPanParams,
     type CardSearchByPanParams as CardSearchByPanParams,
     type CardWebProvisionParams as CardWebProvisionParams,
   };

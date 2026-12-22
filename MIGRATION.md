@@ -125,6 +125,7 @@ client.example.list(undefined, { headers: { ... } });
 - `client.tokenizations.resendActivationCode()`
 - `client.tokenizations.updateDigitalCardArt()`
 - `client.cards.list()`
+- `client.cards.retrieveWithPan()`
 - `client.cards.balances.list()`
 - `client.cards.financialTransactions.list()`
 - `client.cardBulkOrders.list()`
