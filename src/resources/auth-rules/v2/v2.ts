@@ -841,6 +841,9 @@ export interface Conditional3DSActionParameters {
    */
   action: 'DECLINE' | 'CHALLENGE';
 
+  /**
+   * Conditions that must all match for the action to apply, up to 100
+   */
   conditions: Array<Conditional3DSActionParameters.Condition>;
 }
 
@@ -917,6 +920,9 @@ export interface ConditionalACHActionParameters {
    */
   action: ConditionalACHActionParameters.ApproveActionACH | ConditionalACHActionParameters.ReturnAction;
 
+  /**
+   * Conditions that must all match for the action to apply, up to 100
+   */
   conditions: Array<ConditionalACHActionParameters.Condition>;
 }
 
@@ -1058,6 +1064,9 @@ export interface ConditionalACHPaymentUpdateActionParameters {
    */
   action: ACHPaymentUpdateAction;
 
+  /**
+   * Conditions that must all match for the action to apply, up to 100
+   */
   conditions: Array<ConditionalACHPaymentUpdateActionParameters.Condition>;
 }
 
@@ -1300,6 +1309,9 @@ export interface ConditionalAuthorizationActionParameters {
    */
   action: 'DECLINE' | 'CHALLENGE' | ConditionalAuthorizationActionParameters.HoldAdjustmentAction;
 
+  /**
+   * Conditions that must all match for the action to apply, up to 100
+   */
   conditions: Array<AuthRuleCondition>;
 }
 
@@ -1336,6 +1348,9 @@ export interface ConditionalCardTransactionUpdateActionParameters {
    */
   action: CardTransactionUpdateAction;
 
+  /**
+   * Conditions that must all match for the action to apply, up to 100
+   */
   conditions: Array<ConditionalCardTransactionUpdateActionParameters.Condition>;
 }
 
@@ -1568,6 +1583,9 @@ export interface ConditionalTokenizationActionParameters {
     | ConditionalTokenizationActionParameters.DeclineActionTokenization
     | ConditionalTokenizationActionParameters.RequireTfaAction;
 
+  /**
+   * Conditions that must all match for the action to apply, up to 100
+   */
   conditions: Array<ConditionalTokenizationActionParameters.Condition>;
 }
 
