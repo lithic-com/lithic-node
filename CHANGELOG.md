@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.153.0](https://github.com/lithic-com/lithic-node/compare/v0.152.0...v0.153.0) (2026-12-23)
+
+
+### Features
+
+* **api:** add ACH_ORIGINATION_SUBMITTED event type to payment simulate action ([35fb7bc](https://github.com/lithic-com/lithic-node/commit/35fb7bce1addb72a611e5e32e4e51be02f3f9bf3))
+* **api:** add create with PAN and retrieve with PAN endpoints to cards ([728a164](https://github.com/lithic-com/lithic-node/commit/728a164f50a506244e4b0860d88e0c36f482cd8f))
+* **api:** add network and lithic report date filters and fields to network totals ([cae6c54](https://github.com/lithic-com/lithic-node/commit/cae6c5456541cd26c020caa6d37c26ac52dce54d))
+* **api:** increase maximum page_size to 250 for event and event subscription list endpoints ([c4e649f](https://github.com/lithic-com/lithic-node/commit/c4e649fe75a1e26c363187f2bbad3da71caf61bf))
+
+
+### Documentation
+
+* **api:** clarify when accounts open after updating credit configuration on financial accounts ([dce0744](https://github.com/lithic-com/lithic-node/commit/dce07447ae43ba2dc21cb5eab18023f0f3569659))
+* **api:** document 100-condition limit on conditional auth rule conditions ([aba82a3](https://github.com/lithic-com/lithic-node/commit/aba82a3452d0810a778a44073c4aaa2cd8bd1113))
+* **api:** document 409 conflict responses for external payment create, release, and cancel ([88b7358](https://github.com/lithic-com/lithic-node/commit/88b7358265e6d226ed1dcedd1b3d4c0bd22ca120))
+* **api:** note that scoped API keys do not receive pan or cvv from card endpoints ([3f577ae](https://github.com/lithic-com/lithic-node/commit/3f577ae3c7a6d451c010368275a8afa89522a914))
+
 ## [0.152.0](https://github.com/lithic-com/lithic-node/compare/v0.151.0...v0.152.0) (2026-12-16)
 
 
