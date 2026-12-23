@@ -28,10 +28,12 @@ export class CreditConfiguration extends APIResource {
   }
 
   /**
-   * Update an account's credit configuration. A credit product can only be attached
-   * while the financial account is in the `PENDING` state; once a credit product has
-   * been assigned the account transitions to `OPEN` and `credit_product_token` can
-   * no longer be changed
+   * Update an account's credit configuration. A credit product can only be assigned
+   * while the financial account is in the `PENDING` state, and it can't be changed
+   * once assigned. For charge card programs, assigning a credit product transitions
+   * the account to `OPEN`. For revolving credit programs, the account transitions to
+   * `OPEN` once it has a credit product, a credit limit, and an interest tier
+   * schedule entry in effect
    *
    * @example
    * ```ts
